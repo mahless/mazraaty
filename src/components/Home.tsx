@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useFarmContext } from '../context/FarmContext';
 import { Sprout, Beef, Calendar, ArrowRight, AlertTriangle, Bell } from 'lucide-react';
-import { format, parseISO, isToday, differenceInDays, startOfDay } from 'date-fns';
+import { format, parseISO, differenceInDays, startOfDay } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
 export const Home = ({ onNavigate }: { onNavigate: (tab: any) => void }) => {
@@ -13,7 +13,6 @@ export const Home = ({ onNavigate }: { onNavigate: (tab: any) => void }) => {
   const pendingTasks = state.tasks
     .filter(t => t.status === 'pending')
     .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
-  const todayTasksCount = pendingTasks.filter(t => isToday(parseISO(t.dueDate))).length;
 
   // Smart Farm Alerts (Breeding, Milk Drop, Low Feed)
   const smartAlerts = useMemo(() => {
@@ -99,49 +98,44 @@ export const Home = ({ onNavigate }: { onNavigate: (tab: any) => void }) => {
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Welcome Section */}
-      <div className="py-2 px-1">
-        <h2 className="text-2xl font-black text-green-900 mb-1">مرحباً بك في مزرعتي 👋</h2>
-        <p className="text-green-700 text-sm font-bold">لديك {todayTasksCount} تنبيهات يومية هامة لليوم</p>
-      </div>
-
       {/* Smart Farm Alerts */}
       {smartAlerts.length > 0 && (
-        <section className="space-y-2 pt-1">
-          <div className="flex items-center gap-1.5 px-1 text-xs font-black text-amber-800">
-            <Bell className="w-4 h-4 text-amber-600" />
-            <span>تنبيهات المزرعة الذكية</span>
-          </div>
-          <div className="divide-y divide-amber-100">
-            {smartAlerts.map(alert => (
-              <div
-                key={alert.id}
-                className={`flex items-center justify-between gap-2 py-2.5 pr-3 border-r-4 ${
-                  alert.severity === 'urgent' ? 'border-r-red-500' : 'border-r-amber-500'
-                }`}
-              >
-                <div className="flex items-start gap-2 min-w-0">
-                  <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${alert.severity === 'urgent' ? 'text-red-600' : 'text-amber-600'}`} />
-                  <p className={`text-xs font-bold leading-snug ${alert.severity === 'urgent' ? 'text-red-900' : 'text-amber-900'}`}>
-                    {alert.message}
-                  </p>
-                </div>
-                <button
-                  onClick={() => onNavigate(alert.targetTab)}
-                  className="text-[10px] font-black text-indigo-700 shrink-0 px-2 py-1 hover:underline"
+        <>
+          <section className="space-y-2 pt-1">
+            <div className="flex items-center gap-1.5 px-1 text-xs font-black text-amber-800">
+              <Bell className="w-4 h-4 text-amber-600" />
+              <span>تنبيهات المزرعة الذكية</span>
+            </div>
+            <div className="divide-y divide-amber-100">
+              {smartAlerts.map(alert => (
+                <div
+                  key={alert.id}
+                  className={`flex items-center justify-between gap-2 py-2.5 pr-3 border-r-4 ${
+                    alert.severity === 'urgent' ? 'border-r-red-500' : 'border-r-amber-500'
+                  }`}
                 >
-                  عرض
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${alert.severity === 'urgent' ? 'text-red-600' : 'text-amber-600'}`} />
+                    <p className={`text-xs font-bold leading-snug ${alert.severity === 'urgent' ? 'text-red-900' : 'text-amber-900'}`}>
+                      {alert.message}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => onNavigate(alert.targetTab)}
+                    className="text-[10px] font-black text-indigo-700 shrink-0 px-2 py-1 hover:underline"
+                  >
+                    عرض
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+          <div className="h-px bg-emerald-300 mx-2" />
+        </>
       )}
 
-      <div className="h-px bg-emerald-300 mx-2" />
-
       {/* Main Stats Grid */}
-      <div className="space-y-8 mt-4">
+      <div className="space-y-8 mt-1">
         {/* Crops Summary */}
         <section>
           <div className="flex justify-between items-center mb-3 px-1">

@@ -10,7 +10,7 @@ import {
 } from '../data/livestockGuide';
 import {
   X, ShieldAlert, Bug, Droplets, Leaf, Timer, Info, ChevronDown, ChevronUp,
-  Calendar, Tractor, Sprout, Droplet, FlaskConical, Scissors, Syringe, HeartPulse, Utensils
+  Calendar, Tractor, Sprout, Droplet, FlaskConical, Scissors, Syringe, HeartPulse, Utensils, User
 } from 'lucide-react';
 
 interface FarmerProfileProps {
@@ -34,26 +34,33 @@ export const FarmerProfile: React.FC<FarmerProfileProps> = ({ onClose }) => {
   }, [activeTab, guideScope]);
 
   return (
-    <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[100] flex justify-end">
-      <div className="w-full max-w-md bg-gradient-to-br from-green-50 to-emerald-100 h-[100dvh] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+    <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[100] flex justify-end" dir="rtl">
+      <div className="w-full max-w-md pt-2 bg-gradient-to-br from-green-50 via-emerald-50 to-teal-100 h-[100dvh] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+        {/* Safe Area Spacer for Notch */}
+        <div className="h-safe w-full bg-white/40 shrink-0" />
+
         {/* Header */}
-        <div className="bg-white/80 backdrop-blur-md border-b border-white/40 p-4 pt-6 flex items-center justify-between shrink-0 z-10">
-          <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-full bg-green-100 border-2 border-green-500 flex items-center justify-center text-4xl shadow-lg shadow-green-900/10">
-              <span className="drop-shadow-md">👨‍🌾</span>
+        <header className="bg-white/80 backdrop-blur-xl border-b border-white/40 z-50 px-4 py-4 shadow-md shrink-0">
+          <div className="flex items-center justify-between max-w-md mx-auto">
+            <div className="flex items-center gap-2">
+              <div className="bg-green-600 p-2 rounded-xl shadow-inner">
+                <User className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-black text-green-900 tracking-tight leading-none mb-1">ملف المزارع</h2>
+                <p className="text-sm text-green-700 font-medium">الإعدادات والإرشادات والنسخ</p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-black text-gray-800 text-xl">ملف المزارع</h2>
-              <p className="text-sm text-gray-500 font-bold">الإعدادات والإرشادات الزراعية والبيطرية</p>
-            </div>
+            <button 
+              onClick={onClose}
+              className="w-11 h-11 rounded-full bg-white border border-emerald-100 shadow-md shadow-green-900/10 flex items-center justify-center text-green-800 hover:bg-green-50 transition-all active:scale-95"
+              title="إغلاق"
+              aria-label="إغلاق ملف المزارع"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <button 
-            onClick={onClose}
-            className="p-3 bg-white rounded-full text-gray-500 hover:text-gray-800 shadow-sm transition-colors active:scale-95"
-          >
-            <X className="w-6 h-6" />
-          </button>
-        </div>
+        </header>
 
         {/* Tabs */}
         <div className="flex p-4 gap-2 bg-white/40 border-b border-white/40 shrink-0 overflow-x-auto hide-scrollbar">

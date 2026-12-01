@@ -7,15 +7,22 @@ import { Inventory } from './Inventory';
 import { Finance } from './Finance';
 import { FarmerProfile } from './FarmerProfile';
 import { PWAInstallButton } from './PWAInstallButton';
-import { Tractor, Sprout, Beef, Warehouse, CalendarCheck, WifiOff, Wallet, Home as HomeIcon } from 'lucide-react';
+import { Tractor, Sprout, Beef, Warehouse, CalendarCheck, WifiOff, Wallet, Home as HomeIcon, Bell, User } from 'lucide-react';
 import { useMobileApp } from '../hooks/useMobileApp';
+import { useFarmContext } from '../context/FarmContext';
+import { isToday, isPast, parseISO } from 'date-fns';
 
 type Tab = 'home' | 'tasks' | 'crops' | 'livestock' | 'inventory' | 'finance';
 
 export const Dashboard = () => {
+  const { state } = useFarmContext();
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [showProfile, setShowProfile] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+
+  const urgentTasksCount = state.tasks.filter(
+    t => t.status === 'pending' && (isToday(parseISO(t.dueDate)) || isPast(parseISO(t.dueDate)))
+  ).length;
 
   // Reset scroll to top when tab changes
   useEffect(() => {
@@ -66,13 +73,30 @@ export const Dashboard = () => {
               <p className="text-sm text-green-700 font-medium">إدارة ذكية متكاملة</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <PWAInstallButton />
+            <button
+              onClick={() => setActiveTab('tasks')}
+              className="relative w-11 h-11 rounded-full bg-white border border-emerald-100 shadow-md shadow-green-900/10 flex items-center justify-center text-green-800 hover:bg-green-50 transition-all active:scale-95"
+              title={`لديك ${urgentTasksCount} مهام عاجلة لليوم`}
+              aria-label={`التنبيهات: ${urgentTasksCount}`}
+            >
+              <Bell className="w-5 h-5" />
+              <span
+                className={`absolute -top-1 -left-1 min-w-[20px] h-5 px-1 rounded-full text-[11px] font-black text-white flex items-center justify-center border-2 border-white shadow-sm ${
+                  urgentTasksCount > 0 ? 'bg-red-500' : 'bg-emerald-600'
+                }`}
+              >
+                {urgentTasksCount}
+              </span>
+            </button>
             <button 
               onClick={() => setShowProfile(true)}
-              className="w-14 h-14 rounded-full bg-white border border-white/50 shadow-xl shadow-green-900/10 flex items-center justify-center hover:bg-gray-50 transition-all active:scale-95"
+              className="w-11 h-11 rounded-full bg-white border border-emerald-100 shadow-md shadow-green-900/10 flex items-center justify-center text-green-800 hover:bg-green-50 transition-all active:scale-95"
+              title="ملف المزارع والإعدادات"
+              aria-label="ملف المزارع"
             >
-              <span className="text-3xl drop-shadow-md">👨‍🌾</span>
+              <User className="w-5 h-5" />
             </button>
           </div>
         </div>
