@@ -1,0 +1,6 @@
+{
+  "name": "مزرعتي - Farm Manager",
+  "description": "Integrated Farm Management App for small personal farms. Manages crops, livestock, and inventory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

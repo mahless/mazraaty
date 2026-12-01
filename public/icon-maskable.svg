@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16a34a" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed square background for maskable safe-zone cropping -->
+  <rect width="512" height="512" fill="url(#bg)" />
+  <!-- Scaled to ~72% inside central safe zone -->
+  <g transform="translate(72, 72) scale(0.72)">
+    <path d="M84 368 Q256 322 428 368 L428 416 Q256 382 84 416 Z" fill="#064e3b" opacity="0.45" />
+    <path d="M256 386 L256 150" stroke="#ffffff" stroke-width="24" stroke-linecap="round" />
+    <path d="M256 318 C196 318 152 278 148 224 C202 224 244 260 256 318 Z" fill="#bbf7d0" />
+    <path d="M256 318 C316 318 360 278 364 224 C310 224 268 260 256 318 Z" fill="#86efac" />
+    <path d="M256 244 C208 232 180 198 184 156 C224 162 248 196 256 244 Z" fill="url(#leaf)" />
+    <path d="M256 244 C304 232 332 198 328 156 C288 162 264 196 256 244 Z" fill="url(#leaf)" />
+    <path d="M256 172 C230 144 232 104 256 82 C280 104 282 144 256 172 Z" fill="#fef08a" />
+  </g>
+</svg>
