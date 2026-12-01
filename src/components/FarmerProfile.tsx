@@ -12,6 +12,7 @@ import {
   X, ShieldAlert, Bug, Droplets, Leaf, Timer, Info, ChevronDown, ChevronUp,
   Calendar, Tractor, Sprout, Droplet, FlaskConical, Scissors, Syringe, HeartPulse, Utensils, User
 } from 'lucide-react';
+import { useBackHandler } from '../context/BackNavigationContext';
 
 interface FarmerProfileProps {
   onClose: () => void;
@@ -25,6 +26,8 @@ export const FarmerProfile: React.FC<FarmerProfileProps> = ({ onClose }) => {
   const [selectedCrop, setSelectedCrop] = useState<string>('wheat');
   const [showAdditionalDetails, setShowAdditionalDetails] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useBackHandler(showAdditionalDetails, () => setShowAdditionalDetails(false));
 
   // Reset scroll to top when internal tab changes
   useEffect(() => {

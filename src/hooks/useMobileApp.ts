@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
 
-export const useMobileApp = (
-  _activeTab: string,
-  _setActiveTab: (tab: any) => void,
-  _modalsOpen: boolean,
-  _closeModals: () => void
-) => {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+export const useMobileApp = () => {
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);

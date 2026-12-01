@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackHandler } from '../context/BackNavigationContext';
 import { Settings as SettingsIcon, Save, Edit3, Info, Scale, Trash2 } from 'lucide-react';
 import { CropType } from '../types';
 
@@ -11,6 +12,8 @@ export const Settings = () => {
 
   const [showConfirmReset, setShowConfirmReset] = useState(false);
   const [resetDoneMsg, setResetDoneMsg] = useState(false);
+
+  useBackHandler(showConfirmReset, () => setShowConfirmReset(false));
 
   const handleReset = () => {
     resetData();

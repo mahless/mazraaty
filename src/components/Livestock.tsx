@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackHandler } from '../context/BackNavigationContext';
 import { Beef, Plus, Minus, CheckCircle2, Utensils, Trash2, Milk, Scale, Syringe, HeartPulse, AlertTriangle, Calendar } from 'lucide-react';
 import { LivestockType, LivestockPurpose } from '../types';
 import { addDays, differenceInDays, format, parseISO, startOfDay } from 'date-fns';
@@ -73,6 +74,9 @@ export const Livestock = () => {
     inseminationDate: today,
     notes: ''
   });
+
+  useBackHandler(showAddForm, () => setShowAddForm(false));
+  useBackHandler(showBreedingForm, () => setShowBreedingForm(false));
 
   const deficit = calculateFeedPurchasesNeeded(forecastDays);
   const feedAmounts = calculateDynamicFeed(activeFeeds, feedPurpose, feedCategory);

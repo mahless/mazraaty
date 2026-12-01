@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackHandler } from '../context/BackNavigationContext';
 import { Database, CheckCircle2, AlertCircle, Trash2, FileCheck2, Link2, RefreshCw, Unlink } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { ar } from 'date-fns/locale';
@@ -23,6 +24,8 @@ export const Backup = () => {
   const [importStatus, setImportStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [showConfirmReset, setShowConfirmReset] = useState(false);
   const [resetDoneMsg, setResetDoneMsg] = useState(false);
+
+  useBackHandler(showConfirmReset, () => setShowConfirmReset(false));
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

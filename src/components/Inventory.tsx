@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackHandler } from '../context/BackNavigationContext';
 import { Warehouse, ArrowDownToLine, ArrowUpFromLine, Edit2, Brain } from 'lucide-react';
 import { SmartAssistant } from './SmartAssistant';
 import { format, parseISO } from 'date-fns';
@@ -8,6 +9,7 @@ import { ar } from 'date-fns/locale';
 export const Inventory = () => {
   const { state, addInventoryTransaction } = useFarmContext();
   const [activeSubTab, setActiveSubTab] = useState<'manage' | 'assistant'>('manage');
+  useBackHandler(activeSubTab === 'assistant', () => setActiveSubTab('manage'));
   const [selectedItem, setSelectedItem] = useState(state.inventory[0]?.id || '');
   const [txType, setTxType] = useState<'in' | 'out' | 'set'>('in');
   const [quantity, setQuantity] = useState(0);

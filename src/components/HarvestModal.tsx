@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackHandler } from '../context/BackNavigationContext';
 import { X, Scale, PenLine, Wallet, Scissors } from 'lucide-react';
 
 const EXPECTED_PER_QIRAT: Record<string, number> = {
@@ -20,6 +21,7 @@ export const HarvestModal = ({
   onClose: () => void;
 }) => {
   const { state, harvestCrop } = useFarmContext();
+  useBackHandler(true, onClose);
   const [yieldQty, setYieldQty] = useState<number | ''>('');
   const [saleRevenue, setSaleRevenue] = useState<number | ''>('');
   const [notes, setNotes] = useState('');

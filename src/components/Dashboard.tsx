@@ -10,12 +10,14 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { Tractor, Sprout, Beef, Warehouse, CalendarCheck, WifiOff, Wallet, Home as HomeIcon, Bell, User } from 'lucide-react';
 import { useMobileApp } from '../hooks/useMobileApp';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackNavigation, useBackHandler } from '../context/BackNavigationContext';
 import { isToday, isPast, parseISO } from 'date-fns';
 
 type Tab = 'home' | 'tasks' | 'crops' | 'livestock' | 'inventory' | 'finance';
 
 export const Dashboard = () => {
   const { state } = useFarmContext();
+  const { pushStep, resetTabSteps } = useBackNavigation();
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [showProfile, setShowProfile] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -31,13 +33,22 @@ export const Dashboard = () => {
     }
   }, [activeTab]);
 
-  // Initialize mobile app features (hardware back button, offline status)
-  const { isOnline } = useMobileApp(
-    activeTab,
-    setActiveTab,
-    showProfile, // modalsOpen
-    () => setShowProfile(false) // closeModals
-  );
+  const navigateToTab = (nextTab: Tab) => {
+    if (nextTab === activeTab) return;
+    if (nextTab === 'home') {
+      setActiveTab('home');
+      resetTabSteps();
+      return;
+    }
+    const prevTab = activeTab;
+    setActiveTab(nextTab);
+    pushStep('tab', () => setActiveTab(prevTab));
+  };
+
+  useBackHandler(showProfile, () => setShowProfile(false));
+
+  // Initialize mobile app connectivity status
+  const { isOnline } = useMobileApp();
 
   const tabs = [
     { id: 'home', label: 'الرئيسية', icon: HomeIcon },
@@ -76,7 +87,7 @@ export const Dashboard = () => {
           <div className="flex items-center gap-2.5">
             <PWAInstallButton />
             <button
-              onClick={() => setActiveTab('tasks')}
+              onClick={() => navigateToTab('tasks')}
               className="relative w-11 h-11 rounded-full bg-white border border-emerald-100 shadow-md shadow-green-900/10 flex items-center justify-center text-green-800 hover:bg-green-50 transition-all active:scale-95"
               title={`لديك ${urgentTasksCount} مهام عاجلة لليوم`}
               aria-label={`التنبيهات: ${urgentTasksCount}`}
@@ -105,7 +116,7 @@ export const Dashboard = () => {
       {/* Main Content */}
       <main ref={mainRef} className="flex-1 overflow-y-auto px-3 py-4 pb-24 hide-scrollbar">
         <div className="max-w-md mx-auto bg-white/75 backdrop-blur-xl p-5 rounded-[2.5rem] border border-white/60 shadow-2xl shadow-green-900/10 min-h-full">
-          {activeTab === 'home' && <Home onNavigate={setActiveTab} />}
+          {activeTab === 'home' && <Home onNavigate={navigateToTab} />}
           {activeTab === 'tasks' && <DailyTasks />}
           {activeTab === 'crops' && <Crops />}
           {activeTab === 'livestock' && <Livestock />}
@@ -123,7 +134,7 @@ export const Dashboard = () => {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as Tab)}
+                onClick={() => navigateToTab(tab.id as Tab)}
                 className={`flex flex-col items-center p-2 transition-all duration-300 flex-1 ${
                   isActive ? 'text-green-600 scale-110' : 'text-gray-400 hover:text-gray-600'
                 }`}

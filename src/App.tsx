@@ -4,12 +4,15 @@
  */
 
 import { FarmProvider } from './context/FarmContext';
+import { BackNavigationProvider } from './context/BackNavigationContext';
 import { Dashboard } from './components/Dashboard';
 
 export default function App() {
   return (
-    <FarmProvider>
-      <Dashboard />
-    </FarmProvider>
+    <BackNavigationProvider>
+      <FarmProvider>
+        <Dashboard />
+      </FarmProvider>
+    </BackNavigationProvider>
   );
 }

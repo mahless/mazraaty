@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackHandler } from '../context/BackNavigationContext';
 import { Wallet, TrendingUp, TrendingDown, ArrowDownToLine, ArrowUpFromLine, Receipt, Edit2, Trash2, Check, X, Filter } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { ar } from 'date-fns/locale';
@@ -25,6 +26,9 @@ export const Finance = () => {
     notes: string;
   }>({ type: 'expense', category: 'feed', amount: '', notes: '' });
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  useBackHandler(editingId !== null, () => setEditingId(null));
+  useBackHandler(confirmDeleteId !== null, () => setConfirmDeleteId(null));
 
   const handleAdd = () => {
     const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;

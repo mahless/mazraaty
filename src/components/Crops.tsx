@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useFarmContext } from '../context/FarmContext';
+import { useBackHandler } from '../context/BackNavigationContext';
 import { CropType } from '../types';
 import { Sprout, Plus, CheckCircle, Circle, Clock, Trash2, Calendar, Wheat, Archive } from 'lucide-react';
 import { HarvestModal } from './HarvestModal';
@@ -27,6 +28,12 @@ export const Crops = () => {
   const [harvestingCropId, setHarvestingCropId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  useBackHandler(detailsCropId !== null, () => {
+    setDetailsCropId(null);
+    setConfirmDelete(false);
+  });
+  useBackHandler(confirmDelete, () => setConfirmDelete(false));
 
   const handlePlant = () => {
     plantCrop(selectedCrop, area, sowingDate);
