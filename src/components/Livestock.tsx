@@ -27,6 +27,8 @@ export const Livestock = () => {
   const [consumedToday, setConsumedToday] = useState(false);
   const [feedError, setFeedError] = useState(false);
   const [vetAdded, setVetAdded] = useState(false);
+  const [animalAddedMsg, setAnimalAddedMsg] = useState(false);
+  const [animalFormError, setAnimalFormError] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [feedPurpose, setFeedPurpose] = useState<LivestockPurpose | 'all'>('all');
   const [feedCategory, setFeedCategory] = useState<'cattle' | 'small' | 'all'>('all');
@@ -159,12 +161,39 @@ export const Livestock = () => {
     }
   };
 
+  const defaultWeights: Record<LivestockType, number> = {
+    buffalo: 500,
+    cow: 450,
+    sheep: 50,
+    goat: 40
+  };
+
+  const getDefaultAnimalName = (type: LivestockType, purpose: LivestockPurpose) => {
+    const typeLabels: Record<LivestockType, string> = {
+      buffalo: 'جاموس',
+      cow: 'أبقار',
+      sheep: 'أغنام',
+      goat: 'ماعز'
+    };
+    const purposeLabels: Record<LivestockPurpose, string> = {
+      milking: 'حلاب',
+      fattening: 'تسمين'
+    };
+    return `${typeLabels[type]} ${purposeLabels[purpose]}`;
+  };
+
   const handleAddAnimal = () => {
-    if (newAnimal.nameAr.trim()) {
-      addLivestock(newAnimal.type, newAnimal.purpose, newAnimal.nameAr, newAnimal.count, newAnimal.weight);
-      setShowAddForm(false);
-      setNewAnimal({ type: 'buffalo', purpose: 'milking', nameAr: '', count: 1, weight: 500 });
+    if (newAnimal.count <= 0 || newAnimal.weight <= 0) {
+      setAnimalFormError('يرجى إدخال عدد ووزن صحيحين أكبر من صفر.');
+      return;
     }
+    const finalName = newAnimal.nameAr.trim() || getDefaultAnimalName(newAnimal.type, newAnimal.purpose);
+    addLivestock(newAnimal.type, newAnimal.purpose, finalName, newAnimal.count, newAnimal.weight);
+    setAnimalFormError(null);
+    setShowAddForm(false);
+    setNewAnimal({ type: 'buffalo', purpose: 'milking', nameAr: '', count: 1, weight: 500 });
+    setAnimalAddedMsg(true);
+    setTimeout(() => setAnimalAddedMsg(false), 3000);
   };
 
   const milkingAnimals = state.livestock.filter(l => l.purpose === 'milking');
@@ -481,6 +510,12 @@ export const Livestock = () => {
           </div>
         )}
 
+        {animalAddedMsg && (
+          <div className="p-3 bg-green-50 text-green-700 border border-green-200 rounded-xl text-sm font-black text-center animate-in fade-in zoom-in-95">
+            تمت إضافة الحيوانات إلى القطيع بنجاح!
+          </div>
+        )}
+
         {showAddForm && (
           <div className="py-4 border-y border-emerald-200 space-y-4 animate-in slide-in-from-top duration-300">
             <h4 className="font-black text-gray-800 text-base">إضافة حيوانات جديدة</h4>
@@ -490,7 +525,10 @@ export const Livestock = () => {
                 <select 
                   className="w-full p-3 bg-white border border-gray-200 rounded-xl text-sm font-bold"
                   value={newAnimal.type}
-                  onChange={e => setNewAnimal({...newAnimal, type: e.target.value as LivestockType})}
+                  onChange={e => {
+                    const nextType = e.target.value as LivestockType;
+                    setNewAnimal({ ...newAnimal, type: nextType, weight: defaultWeights[nextType] });
+                  }}
                 >
                   <option value="buffalo">جاموس</option>
                   <option value="cow">بقر</option>
@@ -511,10 +549,10 @@ export const Livestock = () => {
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] text-gray-500 mr-2 font-bold">الاسم التعريفي</label>
+              <label className="text-[10px] text-gray-500 mr-2 font-bold">الاسم التعريفي (اختياري)</label>
               <input 
                 type="text"
-                placeholder="اسم للتعريف"
+                placeholder={`مثال: ${getDefaultAnimalName(newAnimal.type, newAnimal.purpose)}`}
                 className="w-full p-3 bg-white border border-gray-200 rounded-xl text-sm font-bold"
                 value={newAnimal.nameAr}
                 onChange={e => setNewAnimal({...newAnimal, nameAr: e.target.value})}
@@ -525,24 +563,36 @@ export const Livestock = () => {
                 <label className="text-[10px] text-gray-500 mr-2 font-bold">العدد</label>
                 <input 
                   type="number"
+                  min="1"
                   className="w-full p-3 bg-white border border-gray-200 rounded-xl text-sm font-bold"
                   value={newAnimal.count}
-                  onChange={e => setNewAnimal({...newAnimal, count: parseInt(e.target.value) || 0})}
+                  onChange={e => {
+                    setAnimalFormError(null);
+                    setNewAnimal({...newAnimal, count: parseInt(e.target.value) || 0});
+                  }}
                 />
               </div>
               <div className="space-y-1">
                 <label className="text-[10px] text-gray-500 mr-2 font-bold">الوزن (كجم)</label>
                 <input 
                   type="number"
+                  min="1"
                   className="w-full p-3 bg-white border border-gray-200 rounded-xl text-sm font-bold"
                   value={newAnimal.weight}
-                  onChange={e => setNewAnimal({...newAnimal, weight: parseInt(e.target.value) || 0})}
+                  onChange={e => {
+                    setAnimalFormError(null);
+                    setNewAnimal({...newAnimal, weight: parseInt(e.target.value) || 0});
+                  }}
                 />
               </div>
             </div>
+            {animalFormError && (
+              <p className="text-xs font-black text-red-600 text-center">{animalFormError}</p>
+            )}
             <button 
+              type="button"
               onClick={handleAddAnimal}
-              className="w-full py-3.5 bg-rose-600 text-white rounded-xl font-black text-sm shadow-md hover:bg-rose-700 transition"
+              className="w-full py-3.5 bg-rose-600 text-white rounded-xl font-black text-sm shadow-md hover:bg-rose-700 transition active:scale-95"
             >
               إضافة للقطيع
             </button>
